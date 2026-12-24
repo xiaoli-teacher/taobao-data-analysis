@@ -1,0 +1,50 @@
+{% extends 'base1.html' %}
+
+{% block title %}商品预测{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center">商品预测</h2>
+
+    <!-- 用户输入商品特征 -->
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="price">价格 (Price)</label>
+            <input type="number" step="0.01" class="form-control" id="price" name="price" required>
+        </div>
+        <div class="form-group">
+            <label for="deal">成交量 (Deal)</label>
+            <input type="number" class="form-control" id="deal" name="deal" required>
+        </div>
+        <div class="form-group">
+            <label for="title">商品标题 (Title)</label>
+            <input type="text" class="form-control" id="title" name="title" required>
+        </div>
+        <div class="form-group">
+            <label for="province">省份 (Province)</label>
+            <input type="text" class="form-control" id="province" name="province" required>
+        </div>
+        <div class="form-group">
+            <label for="style_1">风格 1 (Style 1)</label>
+            <input type="text" class="form-control" id="style_1" name="style_1" required>
+        </div>
+        <div class="form-group">
+            <label for="style_2">风格 2 (Style 2)</label>
+            <input type="text" class="form-control" id="style_2" name="style_2" required>
+        </div>
+        <div class="form-group">
+            <label for="style_3">风格 3 (Style 3)</label>
+            <input type="text" class="form-control" id="style_3" name="style_3" required>
+        </div>
+        <button type="submit" class="btn btn-primary">提交预测</button>
+    </form>
+
+    {% if prediction %}
+        <div class="mt-4">
+            <h4>预测类别:</h4>
+            <p>{{ prediction }}</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

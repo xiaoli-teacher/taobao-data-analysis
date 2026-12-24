@@ -1,0 +1,38 @@
+{% extends "base1.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">数据清洗</h2>
+    {% if error_message %}
+        <div class="alert alert-danger">
+            <strong>错误：</strong> {{ error_message }}
+        </div>
+    {% endif %}
+
+    <!-- 上传文件表单 -->
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="file" class="form-label">选择CSV或Excel文件</label>
+            <input type="file" name="file" id="file" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary">上传并清洗数据</button>
+    </form>
+
+    <hr>
+
+    <!-- 显示清洗后的数据 -->
+    {% if cleaned_data_html %}
+        <h3 class="mt-4">清洗后的数据：</h3>
+        <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+            <!-- 表格 -->
+            <table class="table table-bordered table-striped">
+                <tbody>
+                    {{ cleaned_data_html|safe }}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

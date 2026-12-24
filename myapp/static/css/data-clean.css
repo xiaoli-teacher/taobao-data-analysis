@@ -1,0 +1,39 @@
+/* 固定表头样式 */
+.table-responsive {
+    position: relative;
+    overflow-y: scroll;
+    max-height: 400px;
+}
+
+/* 表头固定 */
+thead {
+    position: sticky;
+    top: 0;
+    background-color: #fff;
+    z-index: 1;
+}
+
+/* 自动换行 */
+td, th {
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+/* 分页按钮样式 */
+.pagination {
+    margin-top: 20px;
+}
+
+.pagination .page-item.disabled .page-link {
+    background-color: #e9ecef;
+    border-color: #ddd;
+}
+
+.pagination .page-link {
+    color: #007bff;
+}
+
+/* 每页显示条数选择 */
+.form-select {
+    width: auto;
+}

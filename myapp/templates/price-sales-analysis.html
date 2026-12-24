@@ -1,0 +1,47 @@
+{% extends 'base1.html' %}
+
+{% block title %}商品价格与销量分析结果{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">商品价格与销量的分析结果</h2>
+
+    {% if error_message %}
+        <!-- 错误信息提示 -->
+        <div class="alert alert-danger text-center">
+            <strong>错误:</strong> {{ error_message }}
+        </div>
+    {% else %}
+        <!-- 使用Bootstrap栅格系统来布局 -->
+        <div class="row">
+            <!-- 左侧：分析结果 -->
+            <div class="col-md-6 mb-4">
+                <h4>整体分析结果</h4>
+                <p>整体价格与销量的相关系数: <strong>{{ overall_corr|floatformat:2 }}</strong></p>
+
+                <!-- 按类别相关性 -->
+                <h4>按类别分析结果</h4>
+                <ul>
+                    {% for category, corr in category_corr_results.items %}
+                        <li>{{ category }} 类别: 相关系数为 <strong>{{ corr|floatformat:2 }}</strong></li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- 右侧：分析代码展示 -->
+            <div class="col-md-6 mb-4">
+                <h4>分析代码展示</h4>
+                <pre>
+{{ analysis_code }}
+                </pre>
+            </div>
+        </div>
+
+        <!-- 分析结论 -->
+        <div class="alert alert-info">
+            <h4>分析结论</h4>
+            {{ conclusion|safe }}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base1.html' %}
+
+{% block title %}
+模型可视化
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center">模型分类与可视化结果</h2>
+
+    <!-- 显示生成的分类报告 -->
+    <div class="row my-4">
+        <div class="col-md-6">
+            <h4>分类报告 (Classification Report)</h4>
+            <img src="/{{ classification_report_path }}" alt="分类报告热力图" class="img-fluid rounded shadow">
+        </div>
+        <div class="col-md-6">
+            <h4>混淆矩阵 (Confusion Matrix)</h4>
+            <img src="/{{ confusion_matrix_path }}" alt="混淆矩阵热力图" class="img-fluid rounded shadow">
+        </div>
+    </div>
+
+    <!-- 显示结论分析 -->
+    <div class="row my-4">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <!-- 显示结论分析内容 -->
+                {{ conclusion_analysis|safe }}
+            </div>
+        </div>
+    </div>
+
+    <!-- 显示采样表格 -->
+    <div class="table-responsive mt-4">
+        <h4>随机采样预测结果</h4>
+        <table class="table table-striped table-hover table-bordered">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Title</th>
+                    <th>Price</th>
+                    <th>Deal</th>
+                    <th>Province</th>
+                    <th>Style 1</th>
+                    <th>Style 2</th>
+                    <th>Style 3</th>
+                    <th>Actual Category</th>
+                    <th>Predicted Category</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in predictions %}
+                <tr>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.Price }}</td>
+                    <td>{{ item.Deal }}</td>
+                    <td>{{ item.Province }}</td>
+                    <td>{{ item.Style_1 }}</td>
+                    <td>{{ item.Style_2 }}</td>
+                    <td>{{ item.Style_3 }}</td>
+                    <td>{{ item.category }}</td>
+                    <td>{{ item.Predicted_Category }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

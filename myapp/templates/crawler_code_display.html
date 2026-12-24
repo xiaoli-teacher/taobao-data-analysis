@@ -1,0 +1,134 @@
+{% extends "base1.html" %}
+
+{% block title %}爬虫代码展示{% endblock %}
+
+{% block content %}
+    <h1>Python 爬虫</h1>
+    <p>下面是爬虫代码展示：</p>
+
+    <pre><code>
+# 声明第三方库/头文件
+from selenium import webdriver
+from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from pyquery import PyQuery as pq
+import time
+import random
+import openpyxl as op  # 导入Excel读写库
+
+# 全局变量
+count = 1  # 写入Excel商品计数
+KEYWORD = input('输入搜索的商品关键词Keyword：')  # 要搜索的商品的关键词
+pageStart = int(input('输入爬取的起始页PageStart：'))  # 爬取起始页
+pageEnd = int(input('输入爬取的终止页PageEnd：'))  # 爬取终止页
+
+# 启动ChromeDriver服务
+options = webdriver.ChromeOptions()
+# 关闭自动测试状态显示 // 会导致浏览器报：请停用开发者模式
+options.add_experimental_option("excludeSwitches", ['enable-automation'])
+user_agents = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/87.0.4280.88 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+]
+options.add_argument(f"user-agent={random.choice(user_agents)}")
+# 把chrome设为selenium驱动的浏览器代理；
+driver = webdriver.Chrome(options=options)
+# 反爬机制
+driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument",
+                       {"source": """Object.defineProperty(navigator, 'webdriver', {get: () => undefined})"""})
+driver.get('https://www.taobao.com')
+# 窗口最大化
+driver.maximize_window()
+# wait是Selenium中的一个等待类，用于在特定条件满足之前等待一定的时间(这里是10秒)。
+wait = WebDriverWait(driver, 10)
+
+# 打开页面后会强制停止10秒，请在此时手动扫码登陆
+
+# 输入“关键词”，搜索
+def search_goods(KEYWORD):
+    try:
+        print("正在搜索: {}".format(KEYWORD))
+        # 找到搜索“输入框”
+        input = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "#q")))
+        # 找到“搜索”按钮
+        submit = wait.until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, '#J_TSearchForm > div.search-button > button')))
+        # 输入框写入“关键词KeyWord”
+        input.send_keys(KEYWORD)
+        # 点击“搜索”按键
+        submit.click()
+        # 搜索商品后会再强制停止2秒，如有滑块请手动操作
+        time.sleep(random.uniform(2, 4))
+        print("搜索完成！")
+    except Exception as exc:
+        print("search_goods函数错误！")
+
+
+# 翻页至第pageStart页
+def turn_pageStart():
+    try:
+        print("正在翻转:第{}页".format(pageStart))
+        # 滑动到页面底端
+        driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+        # 滑动到底部后停留3秒
+        time.sleep(random.uniform(3, 5))
+        # 找到输入“页面”的表单，输入“起始页”
+        pageInput = wait.until(EC.presence_of_element_located(
+            (By.XPATH, '//*[@id="search-content-leftWrap"]/div[3]/div[4]/div/div/span[3]/input')))
+        pageInput.send_keys(pageStart)
+        # 找到页面跳转的“确定”按钮，并且点击
+        admit = wait.until(EC.element_to_be_clickable(
+            (By.XPATH, '//*[@id="search-content-leftWrap"]/div[3]/div[4]/div/div/button[3]')))
+        admit.click()
+        print("已翻至:第{}页".format(pageStart))
+    except Exception as exc:
+        print("turn_pageStart函数错误！")
+
+# 获取每一页的商品信息；  ... (代码省略)
+
+# 爬虫main函数
+def Crawer_main():
+    try:
+        # 搜索商品
+        search_goods(KEYWORD)
+        # 判断pageStart是否为第1页
+        if pageStart != 1:
+            turn_pageStart()
+        # 爬取PageStart的商品信息
+        get_goods(pageStart)
+        # 从PageStart+1爬取到PageEnd
+        for i in range(pageStart + 1, pageEnd + 1):
+            page_turning(i)
+            get_goods(i)
+    except Exception as exc:
+        print(f"爬取过程中出错：{exc}")
+
+# 主程序
+if __name__ == '__main__':
+    # 创建新的Excel文件
+    try:
+        ws = op.Workbook()  # 创建新的工作簿
+        wb = ws.create_sheet(index=0)  # 创建一个新的sheet
+        # Excel第一行：表头
+        title_list = ['Page', 'Num', 'title', 'Price', 'Deal', 'Location', 'Shop', 'IsPostFree', 'Title_URL',
+                      'Shop_URL', 'Img_URL', 'Style_1', 'Style_2', 'Style_3']
+        for i in range(0, len(title_list)):
+            wb.cell(row=count, column=i + 1, value=title_list[i])  # 写入表头
+        count += 1  # 数据从第二行开始写
+
+    except Exception as exc:
+        print(f"创建Excel文件时出错：{exc}")
+
+    # 执行爬虫函数
+    Crawer_main()
+
+    # 保存Excel文件
+    data = time.strftime('%Y%m%d-%H%M', time.localtime(time.time()))
+    Filename = f"{KEYWORD}_No.{pageStart}~{pageEnd}_{data}_FromTB.xlsx"
+    ws.save(filename=Filename)  # 保存文件
+    print(f"{Filename} 存储成功~")
+    </code></pre>
+{% endblock%}

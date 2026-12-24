@@ -1,0 +1,61 @@
+{% extends "base1.html" %}
+
+{% block title %}包邮状态与销量影响分析{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">包邮状态与销量影响分析</h2>
+
+    <!-- 使用 Flexbox 保持分析结果与源码在同一水平线 -->
+    <div class="d-flex mb-4">
+        <div class="col-md-8">
+            <h4>分析结果</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>包邮状态</th>
+                            <th>总销量</th>
+                            <th>平均销量</th>
+                            <th>商品数</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in shipping_data %}
+                        <tr>
+                            <td>{{ item.IsPostFree }}</td>
+                            <td>{{ item.total_sales }}</td>
+                            <td>{{ item.avg_sales|floatformat:2 }}</td>
+                            <td>{{ item.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 代码展示区域 -->
+        <div class="col-md-4" style="margin-left: 30px;">
+            <h4>分析源码</h4>
+            <pre class="code-display">
+# 包邮状态分组统计逻辑
+shipping_stats = df.groupby('sPostFree').agg(
+    total_sales=pd.NamedAgg(column='Deal', aggfunc='sum'),
+    avg_sales=pd.NamedAgg(column='Deal', aggfunc='mean'),
+    count=pd.NamedAgg(column='Deal', aggfunc='count')
+).reset_index()
+            </pre>
+        </div>
+    </div>
+
+    <!-- 结论区域 -->
+    <div class="row">
+        <div class="col-md-12">
+            <h4>分析结论</h4>
+            <div class="alert alert-info">
+                {{ conclusion }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

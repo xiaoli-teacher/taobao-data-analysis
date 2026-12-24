@@ -1,0 +1,67 @@
+{% extends "base1.html" %}
+
+{% block title %}店铺销量与商品数量可视化{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">店铺销量与商品数量可视化</h2>
+
+    <!-- 显示店铺销量图表 -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h5>销量排名前10的店铺</h5>
+            <div class="row">
+                <div class="col-md-8">
+                    <!-- 图表展示区域 -->
+                    <img src="data:image/png;base64,{{ chart }}" alt="店铺销量图" style="width: 100%; height: auto;">
+                </div>
+                <div class="col-md-4">
+                    <h6>绘图代码：</h6>
+                    <pre><code>
+# 导入所需库
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import io
+import base64
+from django.http import HttpResponse
+# 读取数据
+file_path = os.path.join(settings.MEDIA_ROOT, '淘宝电子产品信息.xlsx')
+df = pd.read_excel(file_path)
+# 按店铺分组，统计商品数量和总销量
+shop_stats = df.groupby('Shop').agg(
+    total_sales=pd.NamedAgg(column='Deal', aggfunc='sum'),
+    product_count=pd.NamedAgg(column='title', aggfunc='count')
+).reset_index()
+# 按销量排序并取前10名
+top_shops = shop_stats.sort_values(by='total_sales', ascending=False).head(10)
+# 绘制条形图
+fig, ax = plt.subplots(figsize=(10, 6))  # 创建一个大小为10x6的图表
+sns.barplot(x='total_sales', y='Shop', data=top_shops, hue='Shop', palette='Blues_d', ax=ax, legend=False)
+ax.set_title('销量排名前10的店铺')  # 设置标题
+ax.set_xlabel('总销量')  # 设置X轴标签
+ax.set_ylabel('店铺')  # 设置Y轴标签
+plt.tight_layout()  # 调整布局
+# 保存图像到内存并返回响应
+img_buf = io.BytesIO()  # 创建一个内存缓冲区
+plt.savefig(img_buf, format='png')  # 保存图像到缓冲区
+img_buf.seek(0)
+plt.close()
+                    </code></pre>
+                </div>
+            </div>
+            <p>此图展示了销量排名前10的店铺及其总销量。条形图显示了每个店铺的销量情况，帮助我们分析店铺的市场竞争力。</p>
+        </div>
+    </div>
+
+    <!-- 分析结论区域 -->
+    <div class="row">
+        <div class="col-md-12">
+            <h4>分析结论</h4>
+            <div class="alert alert-info">
+                {{ conclusion }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

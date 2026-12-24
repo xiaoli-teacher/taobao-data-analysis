@@ -1,0 +1,100 @@
+{% extends "base1.html" %}
+
+{% block title %}关键词销量图表{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">关键词与销量图表</h2>
+
+    {% if error_message %}
+        <div class="alert alert-danger">
+            {{ error_message }}
+        </div>
+    {% else %}
+        <!-- 词云图部分 -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h4>词云图</h4>
+                <img src="/{{ wordcloud_image }}" alt="词云图" class="img-fluid">
+            </div>
+            <div class="col-md-4">
+                <h6>绘图代码：</h6>
+                <pre><code>
+# 导入所需库
+from wordcloud import WordCloud
+import jieba
+from collections import Counter
+import pandas as pd
+# 读取数据
+titles = df['title'].dropna().tolist()
+sales = df['Deal'].tolist()
+# 关键词统计
+keywords_counter = Counter()
+for i, title in enumerate(titles):
+    words = jieba.lcut(title)
+    for word in words:
+        if len(word) > 1:
+            keywords_counter[word] += sales[i]
+# 生成词云
+wordcloud = WordCloud(font_path="simhei.ttf", width=800, height=400, background_color='white')
+wordcloud.generate_from_frequencies(keywords_counter)
+# 保存词云图
+wordcloud_image_path = os.path.join(settings.MEDIA_ROOT, 'wordcloud_sales.png')
+wordcloud.to_file(wordcloud_image_path)
+                </code></pre>
+            </div>
+        </div>
+
+        <!-- 柱状图部分 -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h4>柱状图</h4>
+                <img src="/{{ bar_chart_image }}" alt="柱状图" class="img-fluid">
+            </div>
+            <div class="col-md-4">
+                <h6>绘图代码：</h6>
+                <pre><code>
+# 导入所需库
+import matplotlib.pyplot as plt
+import seaborn as sns
+# 创建DataFrame
+keyword_stats = pd.DataFrame(keywords_counter.items(), columns=['keyword', 'total_sales'])
+keyword_stats = keyword_stats.sort_values(by='total_sales', ascending=False).head(20)
+# 绘制柱状图
+plt.figure(figsize=(10, 6))
+sns.barplot(x='total_sales', y='keyword', data=keyword_stats, palette='Blues_d')
+plt.title('关键词与销量关系分析')
+plt.xlabel('总销量')
+plt.ylabel('关键词')
+plt.tight_layout()
+# 保存柱状图
+bar_chart_image_path = os.path.join(settings.MEDIA_ROOT, 'keyword_sales_bar.png')
+plt.savefig(bar_chart_image_path)
+plt.close()
+                </code></pre>
+            </div>
+        </div>
+
+        <!-- 图表描述 -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <h4>图表描述</h4>
+                <div class="alert alert-warning">
+                    词云图反映了高销量关键词的分布，其中“小米”、“官方”和“旗舰”等词汇占据了较大比重，表明它们与销量有显著的正相关性。柱状图则直观地展示了这些关键词的具体销量值。
+                </div>
+            </div>
+        </div>
+
+        <!-- 分析结论 -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <h4>分析结论</h4>
+                <div class="alert alert-info">
+                    1. 购买偏好：消费者倾向于从官方渠道（如旗舰店）购买正品，并且对新品发布尤为关注。<br>
+                    2. 细分人群：学生群体和游戏玩家是重要的目标消费群体，这些用户对高性价比和性能导向的产品需求较高。
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base1.html" %}
+
+{% block title %}模型代码展示{% endblock %}
+
+{% block content %}
+    <div class="container mt-4">
+        <h1 class="text-center mb-4">模型代码展示</h1>
+
+        <!-- 模型代码展示 -->
+        <div class="row">
+            <div class="col-md-12">
+                <h3>数据清洗代码</h3>
+                <pre><code class="python">
+import os
+import pandas as pd
+import re
+from taobaoProject import settings
+
+def clean_data(file_path):
+    # 读取 Excel 文件
+    df = pd.read_excel(file_path)
+    # 删除整行数据相同的行，只保留一行
+    df = df.drop_duplicates(keep='first')
+    # 删除指定列
+    df = df.drop(columns=['Page', 'Num'])
+    # 删除 title, Price, Location 列中存在空值的整行
+    df = df.dropna(subset=['title', 'Price', 'Location'])
+    # 只保留价格大于等于20和小于50000的行
+    df = df[(df['Price'] >= 20) & (df['Price'] < 50000)]
+    # 将 IsPostFree 列中的 '/' 替换成 '不包邮'
+    df['IsPostFree'] = df['IsPostFree'].replace('/', '不包邮')
+    # 处理 'Deal' 列
+    def parse_deal(deal_str):
+        if isinstance(deal_str, str):
+            deal_str = deal_str.replace('人付款', '').replace('万', 'e4').replace('+', '')
+            try:
+                return float(deal_str)
+            except ValueError:
+                return None
+        elif pd.isna(deal_str):
+            return None
+        else:
+            return deal_str
+    df['Deal'] = df['Deal'].apply(parse_deal)
+    # 将 'Deal' 列中多少人看过的数据全部转换成 0
+    df.loc[df['Deal'].astype(str).str.contains('人看过'), 'Deal'] = 0
+    # 确保 Price 列是数值型
+    df['Price'] = pd.to_numeric(df['Price'], errors='coerce')
+    # 再次去除缺失值
+    df = df.dropna(subset=['Price', 'Deal'])
+    # 处理标题中的URL，保留有效部分
+    def shorten_url(url):
+        if isinstance(url, str):
+            # 正则提取有效的 URL 域名部分（只保留https://开头的域名）
+            match = re.search(r'https?://(?:www\.)?([^/]+)', url)
+            if match:
+                return match.group(0)  # 返回有效的 URL 部分
+            return url  # 如果没有匹配到，返回原始 URL
+        return url
+    # 处理 `Title_URL` 列中的 URL
+    df['Title_URL'] = df['Title_URL'].apply(shorten_url)
+    df['Shop_URL'] = df['Shop_URL'].apply(shorten_url)
+    df['Img_URL'] = df['Img_URL'].apply(shorten_url
+    # 处理长 URL 进行换行展示
+    def break_long_url(url):
+        if isinstance(url, str):
+            # 将长 URL 按 30 个字符分段，并在每段之间插入 <br>
+            return '<br>'.join([url[i:i+30] for i in range(0, len(url), 30)])
+        return url
+    df['Title_URL'] = df['Title_URL'].apply(break_long_url)
+    df['Shop_URL'] = df['Shop_URL'].apply(break_long_url)
+    df['Img_URL'] = df['Img_URL'].apply(break_long_url)
+    return df
+file_path = os.path.join(settings.MEDIA_ROOT, '淘宝电子产品信息.xlsx')
+cleaned_df = clean_data(file_path)
+                </code></pre>
+            </div>
+        </div>
+
+        <!-- 模型代码展示 -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <h3>模型训练代码</h3>
+                <pre><code class="python">
+import os
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import classification_report
+import joblib
+from taobaoProject import settings
+
+file_path = os.path.join(settings.MEDIA_ROOT, '淘宝电子产品信息.xlsx')
+# 1. 读取数据
+data = pd.read_excel(file_path)
+# 2. 数据预处理
+# 填充缺失值
+data.fillna('', inplace=True)
+# 转换分类变量为数值
+label_encoders = {}
+categorical_cols = ['Location', 'Style_1', 'Style_2', 'Style_3']
+for col in categorical_cols:
+    le = LabelEncoder()
+    data[col] = le.fit_transform(data[col])
+    label_encoders[col] = le
+# 文本特征提取 (TF-IDF)
+tfidf = TfidfVectorizer(max_features=500)
+title_features = tfidf.fit_transform(data['title']).toarray()
+# 拼接数值特征
+numerical_features = data[['Price', 'Deal', 'Location', 'Style_1', 'Style_2', 'Style_3']].values
+X = pd.concat([pd.DataFrame(title_features), pd.DataFrame(numerical_features)], axis=1)
+y = data['category']
+# 3. 数据集划分
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+# 4. 模型训练
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+# 5. 模型评估
+y_pred = model.predict(X_test)
+print(classification_report(y_test, y_pred))
+# 6. 保存模型
+joblib.dump(model, '../media/product_classifier.pkl')
+joblib.dump(tfidf, '../media/tfidf_vectorizer.pkl')
+joblib.dump(label_encoders, '../media/label_encoders.pkl')
+                </code></pre>
+            </div>
+        </div>
+    </div>
+{% endblock %}

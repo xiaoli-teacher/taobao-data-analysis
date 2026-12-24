@@ -1,0 +1,83 @@
+{% extends 'base1.html' %}
+
+{% block title %}省份销量分布分析图表{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">省份销量分布分析图表</h2>
+
+    <!-- 显示省份销量分析图表 -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <!-- 图表1：省份商品销量分布 -->
+            <h5>前10省份商品销量分布柱状图</h5>
+            <div class="row">
+                <div class="col-md-8">
+                    <iframe src="{{ bar_chart_url }}" width="100%" height="600" style="border: none;"></iframe>
+                </div>
+                <div class="col-md-4">
+                    <h6>绘图代码：</h6>
+                    <pre><code>
+# 绘制前10省份的商品销量柱状图
+bar = (
+    Bar()
+    # 设置x轴为前10省份
+    .add_xaxis(top10_provinces['省份/直辖市'].tolist())
+    # 设置y轴为总销量
+    .add_yaxis("总销量", top10_provinces['总销量'].tolist(), color='skyblue')
+    .set_global_opts(
+        # 设置标题
+        title_opts=opts.TitleOpts(title="前10省份商品销量分布"),
+        # 设置x轴标签旋转角度
+        xaxis_opts=opts.AxisOpts(axislabel_opts=opts.LabelOpts(rotate=45)),
+        # 设置y轴标签
+        yaxis_opts=opts.AxisOpts(name="总销量"),
+        # 添加缩放功能
+        datazoom_opts=[opts.DataZoomOpts(), opts.DataZoomOpts(type_="inside")],
+    )
+)
+# 保存图表到HTML文件
+bar.render(bar_chart_path)
+                    </code></pre>
+                </div>
+            </div>
+            <p>此图展示了前10个省份的商品销量分布，柱状图显示了各省份的销量情况，帮助我们分析销量分布。</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <!-- 图表2：省份销量热力图 -->
+            <h5>全国省份销量热力图</h5>
+            <div class="row">
+                <div class="col-md-8">
+                    <iframe src="{{ heatmap_url }}" width="100%" height="600" style="border: none;"></iframe>
+                </div>
+                <div class="col-md-4">
+                    <h6>绘图代码：</h6>
+                    <pre><code>
+# 创建一个 Folium 地图并添加热力图
+# 设置地图的中心点
+m = folium.Map(location=[35, 105], zoom_start=5)
+# 将热力图数据添加到地图上
+HeatMap(heat_data).add_to(m)
+# 保存地图到HTML文件
+m.save(map_path)
+                    </code></pre>
+                </div>
+            </div>
+            <p>此图展示了全国各省份的销量热力图，通过颜色变化可以直观地看出销量较高的省份。</p>
+        </div>
+    </div>
+
+    <!-- 结论区域 -->
+    <div class="row">
+        <div class="col-md-12">
+            <h4>分析结论</h4>
+            <div class="alert alert-info">
+                {{ conclusion }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

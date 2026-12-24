@@ -1,0 +1,41 @@
+{% extends 'base1.html' %}
+
+{% block title %}价格分布分析{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">商品价格分布分析（按类别）</h2>
+
+    <!-- 使用 Flexbox 保持分析结果与源码在同一水平线 -->
+    <div class="d-flex mb-4">
+        <div class="col-md-8">
+            <h4>分析结果</h4>
+            <div class="table-responsive">
+                {{ table_html|safe }}
+            </div>
+        </div>
+
+        <!-- 代码展示区域 -->
+        <div class="col-md-4" style="margin-left: 30px;">
+            <h4>分析源码</h4>
+            <pre class="code-display">
+{{ code_display }}
+            </pre>
+        </div>
+    </div>
+
+    <!-- 结论区域 -->
+    <div class="row">
+        <div class="col-md-12">
+            <h4>分析结论</h4>
+            <div class="alert alert-info">
+                {{ conclusion }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

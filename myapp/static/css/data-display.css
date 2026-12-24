@@ -1,0 +1,68 @@
+/* 使表头在滚动时固定 */
+.sticky-header th {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: #343a40;
+  color: white;
+  text-align: center;  /* 让标题居中 */
+}
+
+/* 设置表格容器的高度，使得表格内容可以滚动 */
+.table-responsive {
+  height: 650px; /* 根据需要调整表格的高度 */
+  overflow-y: auto; /* 启用垂直滚动条 */
+  width: 100%;
+  overflow-x: auto; /* 启用水平滚动条 */
+}
+
+/* 表格容器调整 */
+.table {
+  width: 100%; /* 让表格宽度占满容器 */
+  table-layout: fixed; /* 固定表格布局 */
+}
+
+/* 单元格内边距调整 */
+.table td, .table th {
+  padding: 12px;
+  text-align: center;
+}
+
+/* 固定标题栏 */
+thead.sticky-header {
+  position: sticky;
+  top: 0;
+  background-color: #343a40; /* 背景颜色与thead一致 */
+  z-index: 1;  /* 确保标题栏在表格内容上方 */
+}
+
+/* 自动换行长文本 */
+.text-wrap {
+  word-wrap: break-word;
+  word-break: break-word;
+  white-space: normal;  /* 允许文本换行 */
+  max-width: 250px;  /* 可根据需要调整最大宽度，防止过长的链接 */
+  overflow-wrap: break-word; /* 确保内容换行 */
+}
+
+/* 限制链接最大宽度并使用省略号 */
+td a {
+  display: block;
+  max-width: 250px; /* 可以根据需要调整最大宽度 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal; /* 确保链接换行 */
+}
+
+/* 强制换行 URL */
+td.text-wrap {
+    word-wrap: break-word; /* 自动换行 */
+    word-break: break-all; /* 如果 URL 长度超过表格宽度，强制在任意位置断行 */
+    white-space: normal;   /* 允许多行展示 */
+}
+
+/* 可选：控制某些列的最大宽度 */
+td.text-wrap {
+    max-width: 300px; /* 可以根据需要调整 */
+    overflow-wrap: break-word; /* 在任意地方断行 */
+}

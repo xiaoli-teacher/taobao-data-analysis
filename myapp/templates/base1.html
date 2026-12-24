@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}淘宝商品信息数据分析系统{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入分离的 CSS 文件 -->
+    <link rel="stylesheet" href="{% static 'css/style1.css' %}">
+
+</head>
+<body>
+    <div class="d-flex" id="wrapper">
+        <!-- 左侧导航栏 -->
+        <div class="border-end bg-dark" id="sidebar-wrapper">
+            <div class="sidebar-heading text-center py-4 d-flex align-items-center justify-content-center">
+                <img src="{% static 'images/logo.jpg' %}" alt="Logo" class="rounded-circle" style="width: 60px; height: 60px; margin-right: 10px;">
+                <h5 class="text-white">淘宝商品信息数据分析系统</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'home' %}" class="list-group-item list-group-item-action text-white">首页</a>
+                <a href="{% url 'data_display' %}" class="list-group-item list-group-item-action text-white">数据展示</a>
+                <a class="list-group-item list-group-item-action" data-bs-toggle="collapse" href="#dataCleaningMenu" role="button" aria-expanded="false" aria-controls="dataCleaningMenu">
+                    数据采集与清洗 <i class="fas fa-angle-down ms-2"></i>
+                </a>
+                <div class="collapse ps-3" id="dataCleaningMenu">
+                    <a href="{% url 'crawler_code_display' %}" class="list-group-item list-group-item-action">Python 爬虫</a>
+                    <a href="{% url 'start_scraping' %}" class="list-group-item list-group-item-action">实时爬取</a>
+                    <a href="{% url 'data_cleaning' %}" class="list-group-item list-group-item-action">数据清洗</a>
+                </div>
+                <a class="list-group-item list-group-item-action" data-bs-toggle="collapse" href="#dataAnalysisMenu" role="button" aria-expanded="false" aria-controls="dataAnalysisMenu">
+                    数据分析 <i class="fas fa-angle-down ms-2"></i>
+                </a>
+                <div class="collapse ps-3" id="dataAnalysisMenu">
+                    <a href="{% url 'price_analysis' %}" class="list-group-item list-group-item-action">商品价格分布分析</a>
+                    <a href="{% url 'location_analysis' %}" class="list-group-item list-group-item-action">地理位置与销量的地域分布分析</a>
+                    <a href="{% url 'price_sales_correlation' %}" class="list-group-item list-group-item-action">商品价格与销量的相关性分析</a>
+                    <a href="{% url 'store_sales_analysis' %}" class="list-group-item list-group-item-action">店铺销量与商品数量分析</a>
+                    <a href="{% url 'keyword_sales_analysis' %}" class="list-group-item list-group-item-action">商品标题关键词与销量关系分析</a>
+                    <a href="{% url 'shipping_sales_analysis' %}" class="list-group-item list-group-item-action">包邮状态与销量影响分析</a>
+                </div>
+                <a class="list-group-item list-group-item-action" data-bs-toggle="collapse" href="#dataModelMenu" role="button" aria-expanded="false" aria-controls="dataModelMenu">
+                    数据模型 <i class="fas fa-angle-down ms-2"></i>
+                </a>
+                <div class="collapse ps-3" id="dataModelMenu">
+                    <a href="{% url 'model_code_display' %}" class="list-group-item list-group-item-action">数据模型代码</a>
+                    <a href="{% url 'model_visualize' %}" class="list-group-item list-group-item-action">商品分类模型</a>
+                    <a href="{% url 'model_prediction' %}" class="list-group-item list-group-item-action">商品分类预测</a>
+                </div>
+                <a class="list-group-item list-group-item-action" data-bs-toggle="collapse" href="#dataVisualizationMenu" role="button" aria-expanded="false" aria-controls="dataVisualizationMenu">
+                    数据可视化 <i class="fas fa-angle-down ms-2"></i>
+                </a>
+                <div class="collapse ps-3" id="dataVisualizationMenu">
+                    <a href="{% url 'price_chart' %}" class="list-group-item list-group-item-action">商品价格分布分析图表</a>
+                    <a href="{% url 'location_chart' %}" class="list-group-item list-group-item-action">地理位置与销量的地域分布分析图</a>
+                    <a href="{% url 'price_sales_plots' %}" class="list-group-item list-group-item-action">商品价格与销量的相关性分析散点图</a>
+                    <a href="{% url 'store_sales_plot' %}" class="list-group-item list-group-item-action">店铺销量与商品数量分析柱状图</a>
+                    <a href="{% url 'keyword_sales_charts' %}" class="list-group-item list-group-item-action">商品标题关键词与销量关系分析图</a>
+                    <a href="{% url 'shipping_sales_charts' %}" class="list-group-item list-group-item-action">包邮状态与销量影响分析图</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div id="page-content-wrapper" class="w-100" style="max-width: 90%; margin-left: auto; margin-right: auto;">
+            <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+                <div class="container-fluid" style="max-width: 90%;">
+                    <!-- 切换按钮 -->
+                    <button class="btn btn-primary" id="menu-toggle">切换导航栏</button>
+                    <!-- 欢迎文本 -->
+                    <span class="ms-3">淘宝商品信息数据分析系统欢迎您！</span>
+                    <h5 class="ms-auto">您好，{{ request.session.username }}</h5>
+                    <!-- 退出按钮 -->
+                    <a href="{% url 'logout' %}" class="btn btn-danger ms-3">退出</a>
+                </div>
+            </nav>
+
+            <div class="container-fluid py-4">
+                {% block content %}
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入Bootstrap的JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- 切换菜单的JavaScript -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // 为切换按钮添加点击事件
+            document.getElementById("menu-toggle").addEventListener("click", function() {
+                // 切换 "toggled" 类以隐藏/显示左侧边栏
+                document.getElementById("wrapper").classList.toggle("toggled");
+            });
+
+            // 获取当前页面的 URL
+            const currentUrl = window.location.pathname;
+
+            // 设置所有菜单的展开状态为关闭
+            const collapses = document.querySelectorAll('.collapse');
+            collapses.forEach(function(collapse) {
+                collapse.classList.remove('show');
+            });
+
+            // 根据当前页面的 URL 展开相应的子菜单
+            if (currentUrl.includes('crawler_code_display') || currentUrl.includes('start_scraping') || currentUrl.includes('data_cleaning')) {
+                document.getElementById('dataCleaningMenu').classList.add('show');
+            }
+            if (currentUrl.includes('data_analysis')) {
+                document.getElementById('dataAnalysisMenu').classList.add('show');
+            }
+            if (currentUrl.includes('data_model')) {
+                document.getElementById('dataModelMenu').classList.add('show');
+            }
+            if (currentUrl.includes('data_visualization')) {
+                document.getElementById('dataVisualizationMenu').classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>

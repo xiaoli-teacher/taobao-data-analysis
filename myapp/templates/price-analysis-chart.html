@@ -1,0 +1,49 @@
+{% extends 'base1.html' %}
+
+{% block title %}价格分布分析图表{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">商品价格分布分析图表</h2>
+
+    <!-- 显示商品价格分析图表 -->
+    <div class="row mb-4">
+        <!-- 图表 1: 商品类别价格分布 -->
+        <div class="col-md-6">
+            <h4>商品价格分析图表</h4>
+            <h5>商品类别价格分布</h5>
+            <img src="data:image/png;base64,{{ chart1 }}" alt="商品类别价格分布" style="width: 100%; height: auto;">
+            <p>此图显示了不同商品类别的价格分布，箱线图能展示价格的中位数、上下四分位数以及极端值。</p>
+        </div>
+        <!-- 图表 1 的绘图代码 -->
+        <div class="col-md-6">
+            <h5>绘图代码</h5>
+            <pre><code>{{ chart_code1 }}</code></pre>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <!-- 图表 2: 商品类别的平均价格与中位价格对比 -->
+        <div class="col-md-6">
+            <h5>商品类别的平均价格与中位价格对比</h5>
+            <img src="data:image/png;base64,{{ chart2 }}" alt="商品类别的平均价格与中位价格对比" style="width: 100%; height: auto;">
+            <p>此图展示了各个商品类别的平均价格与中位价格的对比，便于看出价格分布的集中性和偏差。</p>
+        </div>
+        <!-- 图表 2 的绘图代码 -->
+        <div class="col-md-6">
+            <h5>绘图代码</h5>
+            <pre><code>{{ chart_code2 }}</code></pre>
+        </div>
+    </div>
+
+    <!-- 结论区域 -->
+    <div class="row">
+        <div class="col-md-12">
+            <h4>分析结论</h4>
+            <div class="alert alert-info">
+                {{ conclusion }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

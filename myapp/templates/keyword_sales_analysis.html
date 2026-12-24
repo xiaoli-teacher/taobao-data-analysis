@@ -1,0 +1,68 @@
+{% extends "base1.html" %}
+
+{% block title %}关键词销量数据表{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="text-center mb-4">关键词与销量数据表(前20名)</h2>
+
+    {% if error_message %}
+        <div class="alert alert-danger">
+            {{ error_message }}
+        </div>
+    {% else %}
+        <!-- 使用 Flexbox 布局 -->
+        <div class="d-flex">
+            <!-- 数据表格区域 -->
+            <div class="col-md-8">
+                <h4>分析结果</h4>
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th>关键词</th>
+                            <th>总销量</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for keyword in keyword_data %}
+                        <tr>
+                            <td>{{ keyword.keyword }}</td>
+                            <td>{{ keyword.total_sales }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分析代码展示区域 -->
+            <div class="col-md-4" style="margin-left: 20px;">
+                <h4>分析源码</h4>
+                <pre class="code-display">
+# 关键词销量统计代码
+titles = df['title'].dropna().tolist()
+sales = df['Deal'].tolist()
+keywords_counter = Counter()
+for i, title in enumerate(titles):
+    words = jieba.lcut(title)  # 分词
+    for word in words:
+        if len(word) > 1:  # 过滤单字
+            keywords_counter[word] += sales[i]
+keyword_stats = pd.DataFrame(keywords_counter.items(), columns=['keyword', 'total_sales'])
+keyword_stats = keyword_stats.sort_values(by='total_sales', ascending=False).head(20)
+                </pre>
+            </div>
+        </div>
+
+        <!-- 分析结论区域 -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <h4>分析结论</h4>
+                <div class="alert alert-info">
+                    1.市场需求导向： 手机是电子产品市场的核心品类，消费者对于新技术（如5G）和高性能（如骁龙芯片）的需求尤为突出。<br>
+                    2.品牌影响力： 小米和OPPO等知名品牌凭借其性价比优势和市场布局，牢牢占据了消费者心智。
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

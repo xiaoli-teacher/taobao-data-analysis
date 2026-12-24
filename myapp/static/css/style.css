@@ -1,0 +1,54 @@
+/*登录注册样式*/
+/* 左侧边栏样式 */
+#wrapper {
+    display: flex;
+    flex-direction: row;
+}
+
+#sidebar-wrapper {
+    width: 250px;
+    transition: all 0.3s;
+}
+
+#sidebar-wrapper.toggled {
+    margin-left: -250px;
+}
+
+/* 主内容 */
+#page-content-wrapper {
+    flex: 1;
+}
+
+/* 调整导航栏标题样式 */
+.sidebar-heading {
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+/* 列表项 hover 样式 */
+.list-group-item:hover {
+    background-color: #f8f9fa;
+    color: #007bff;
+}
+
+/* 菜单切换按钮样式 */
+#menu-toggle {
+    margin-right: 10px;
+}
+.image-container img {
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease-in-out;
+}
+.image-container img:hover {
+    transform: scale(1.05);
+}
+.logo-container img {
+    border-radius: 10px; /* 如果需要图片带有圆角效果 */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* 添加阴影 */
+}
+
+.logo-container h4 {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: #333;
+}

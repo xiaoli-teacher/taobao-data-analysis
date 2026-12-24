@@ -1,0 +1,85 @@
+{% extends "base1.html" %}
+
+{% block title %}包邮状态与销量可视化{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">包邮状态与销量可视化</h2>
+
+    {% if error_message %}
+        <div class="alert alert-danger">
+            {{ error_message }}
+        </div>
+    {% else %}
+        <!-- 总销量柱状图部分 -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h4>总销量柱状图</h4>
+                <img src="{{ bar_chart_path }}" alt="包邮与非包邮总销量柱状图" class="img-fluid">
+            </div>
+            <div class="col-md-4">
+                <h6>绘图代码：</h6>
+                <pre><code>
+# 导入所需库
+import matplotlib.pyplot as plt
+import pandas as pd
+# 分组统计：包邮状态与总销量
+shipping_stats = df.groupby('IsPostFree').agg(
+    total_sales=pd.NamedAgg(column='Deal', aggfunc='sum')
+).reset_index()
+# 绘制柱状图
+shipping_stats.plot(kind='bar', x='IsPostFree', y='total_sales', color=['skyblue', 'lightgreen'])
+plt.title('包邮状态与总销量柱状图')
+plt.xlabel('包邮状态')
+plt.ylabel('总销量')
+plt.xticks(rotation=0)
+# 保存柱状图
+plt.savefig(bar_chart_path)
+plt.close()
+                </code></pre>
+            </div>
+        </div>
+
+        <!-- 总销量饼图部分 -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h4>总销量饼图</h4>
+                <img src="{{ pie_chart_path }}" alt="包邮与非包邮总销量饼图" class="img-fluid">
+            </div>
+            <div class="col-md-4">
+                <h6>绘图代码：</h6>
+                <pre><code>
+# 绘制饼图
+shipping_stats.set_index('IsPostFree')['total_sales'].plot.pie(
+    autopct='%1.1f%%', startangle=90, colors=['skyblue', 'lightgreen'])
+plt.title('包邮状态与总销量饼图')
+plt.ylabel('')  # 去掉 Y 轴标签
+# 保存饼图
+plt.savefig(pie_chart_path)
+plt.close()
+                </code></pre>
+            </div>
+        </div>
+
+        <!-- 图表描述 -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <h4>图表描述</h4>
+                <div class="alert alert-warning">
+                    柱状图展示了包邮与非包邮商品的总销量对比，可以看出包邮商品销量远高于非包邮商品。饼图则展示了包邮商品在总销量中的占比，表明包邮商品对消费者吸引力更大。
+                </div>
+            </div>
+        </div>
+
+        <!-- 分析结论 -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <h4>分析结论</h4>
+                <div class="alert alert-info">
+                    {{ conclusion }}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

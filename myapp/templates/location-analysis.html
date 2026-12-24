@@ -1,0 +1,72 @@
+{% extends 'base1.html' %}
+
+{% block title %}地理位置与销量分布分析{% endblock %}
+
+{% block content %}
+<!-- 固定导航栏样式 -->
+<style>
+    .sticky-nav {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background-color: #fff;
+    }
+</style>
+
+<div class="container mt-4">
+    <!-- 固定标题 -->
+    <h2 class="mb-4 text-center sticky-nav">地理位置与销量分布分析(展示前20名)</h2>
+
+    <div class="d-flex mb-4">
+        <!-- 分析结果表格 -->
+        <div class="col-md-8">
+            <h4>分析结果</h4>
+            <table class="table table-striped table-bordered text-center">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>排名</th>
+                        <th>省份</th>
+                        <th>总销量</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in province_sales %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ row.省份 }}</td>
+                        <td>{{ row.总销量 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分析代码 -->
+        <div class="col-md-4" style="margin-left: 30px;">
+            <h4>分析代码</h4>
+            <pre class="code-display">
+{{ code_display }}
+            </pre>
+        </div>
+    </div>
+
+    <!-- 分析结论 -->
+    <div class="alert alert-info">
+        <h4>分析结论</h4>
+        <p>{{ conclusion }}</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_styles %}
+    <style>
+    .sticky-nav {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background-color: #fff;
+        padding: 10px 0;
+        border-bottom: 1px solid #ddd;
+    }
+</style>
+{% endblock %}

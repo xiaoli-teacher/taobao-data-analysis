@@ -1,0 +1,109 @@
+{% extends 'base1.html' %}
+
+{% block content %}
+<div class="container">
+    <h1>实时爬取商品数据</h1>
+
+    <form id="scrapeForm">
+        {% csrf_token %}
+        <label for="keyword">关键词:</label>
+        <input type="text" id="keyword" name="keyword" required>
+
+        <label for="pageStart">起始页:</label>
+        <input type="number" id="pageStart" name="pageStart" required>
+
+        <label for="pageEnd">终止页:</label>
+        <input type="number" id="pageEnd" name="pageEnd" required>
+
+        <button type="submit" id="scrapeButton">实时爬取</button>
+    </form>
+
+    <div id="scrapedData" style="display: none;">
+        <h3>爬取完成！</h3>
+        <table id="dataTable" class="table">
+            <thead>
+                <tr>
+
+                    <th>序号</th>
+                    <th>标题</th>
+                    <th>价格</th>
+                    <th>销量</th>
+                    <th>地理位置</th>
+                    <th>店铺名</th>
+                    <th>包邮</th>
+                    <th>标题链接</th>
+                    <th>商品链接</th>
+                    <th>图片链接</th>
+                    <th>样式1</th>
+                    <th>样式2</th>
+                    <th>样式3</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById('scrapeForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const keyword = document.getElementById('keyword').value;
+        const pageStart = document.getElementById('pageStart').value;
+        const pageEnd = document.getElementById('pageEnd').value;
+
+        // 打印调试参数，检查是否正确
+        console.log('Keyword:', keyword, 'PageStart:', pageStart, 'PageEnd:', pageEnd);
+
+        // 获取 CSRF token
+        var csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        // 设置 AJAX 请求头
+        fetch('/scrape/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken  // 这里传递 CSRF token
+            },
+            body: JSON.stringify({
+                keyword: keyword,
+                pageStart: pageStart,
+                pageEnd: pageEnd
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const tableBody = document.getElementById('dataTable').getElementsByTagName('tbody')[0];
+                tableBody.innerHTML = "";  // 清空表格
+
+                // 遍历并添加数据到表格
+                data.scraped_data.forEach((item, index) => {
+                    const row = tableBody.insertRow();
+
+                    row.insertCell(0).textContent = index + 1;  // 序号
+                    row.insertCell(1).textContent = item.title;  // 标题
+                    row.insertCell(2).textContent = item.price;  // 价格
+                    row.insertCell(3).textContent = item.deal;  // 销量
+                    row.insertCell(4).textContent = item.location;  // 地理位置
+                    row.insertCell(5).textContent = item.shop;  // 店铺名
+                    row.insertCell(6).textContent = item.postText;  // 包邮
+                    row.insertCell(7).textContent = item.t_url;  // 标题链接
+                    row.insertCell(8).textContent = item.item_url;  // 商品链接
+                    row.insertCell(9).textContent = item.img_url;  // 图片链接
+                    row.insertCell(10).textContent = item.style1;  // 样式1
+                    row.insertCell(11).textContent = item.style2;  // 样式2
+                    row.insertCell(12).textContent = item.style3;  // 样式3
+                });
+
+                document.getElementById('scrapedData').style.display = 'block';  // 显示表格
+            } else {
+                alert('爬取失败: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('发生错误: ' + error);
+        });
+    });
+</script>
+{% endblock %}

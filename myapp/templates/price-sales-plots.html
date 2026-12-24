@@ -1,0 +1,116 @@
+{% extends 'base1.html' %}
+
+{% block title %}商品价格与销量动态散点图{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">商品价格与销量动态散点图分析</h2>
+
+    {% if error_message %}
+        <!-- 错误信息 -->
+        <div class="alert alert-danger text-center">
+            <strong>错误:</strong> {{ error_message }}
+        </div>
+    {% else %}
+        <!-- 整体散点图 -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h4 class="text-center">整体商品价格与销量散点图</h4>
+                <div class="d-flex">
+                    <div class="flex-fill" style="max-width: 60%;">  <!-- 设置最大宽度为60% -->
+                        <!-- 整体散点图 -->
+                        {{ overall_scatter_html|safe }}
+                    </div>
+                    <div class="flex-fill" style="max-width: 35%; margin-left: 30px;">  <!-- 设置最大宽度为35%，并添加左边距 -->
+                        <h5>整体散点图绘制代码</h5>
+                        <pre>
+# 导入所需库
+import pandas as pd
+from bokeh.plotting import figure
+from bokeh.io import output_file, show
+from bokeh.models import HoverTool
+from bokeh.models.sources import ColumnDataSource
+# 读取数据
+df = pd.read_excel("淘宝电子产品信息.xlsx")
+# 创建数据源
+source = ColumnDataSource(df)
+# 绘制整体散点图
+overall_scatter = figure(
+    title="整体商品价格与销量的动态散点图",
+    x_axis_label="价格 (Price)",
+    y_axis_label="销量 (Deal)",
+    width=800,
+    height=600,
+    tools="pan,zoom_in,zoom_out,reset,save"
+)
+# 添加悬停工具
+hover = HoverTool(tooltips=[("价格", "@Price"), ("销量", "@Deal"), ("类别", "@Category")])
+overall_scatter.add_tools(hover)
+# 绘制散点图
+overall_scatter.circle('Price', 'Deal', size=8, color='skyblue', alpha=0.6, source=source)
+# 显示图表
+show(overall_scatter)
+                        </pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 类别散点图 -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <h4 class="text-center">按类别商品价格与销量散点图</h4>
+                {% for category, html in category_plots %}
+                    <div class="d-flex mb-4">
+                        <div class="flex-fill" style="max-width: 60%;"> <!-- 设置最大宽度为60% -->
+                            <!-- 类别散点图 -->
+                            {{ html|safe }}
+                        </div>
+                        <div class="flex-fill" style="max-width: 35%; margin-left: 30px;">  <!-- 设置最大宽度为35%，并添加左边距 -->
+                            <h5 class="text-center">{{ category }} 类别绘制代码</h5>
+                            <pre>
+# 导入所需库
+import pandas as pd
+from bokeh.plotting import figure
+from bokeh.io import output_file, show
+from bokeh.models import HoverTool
+from bokeh.models.sources import ColumnDataSource
+# 读取数据
+df = pd.read_excel("淘宝电子产品信息.xlsx")
+category_df = df[df['category'] == '{{ category }}']  # 根据类别筛选数据
+category_source = ColumnDataSource(category_df)
+# 绘制类别散点图
+category_scatter = figure(
+    title="{{ category }} 类别: 动态散点图",
+    x_axis_label="价格 (Price)",
+    y_axis_label="销量 (Deal)",
+    width=800,
+    height=600,
+    tools="pan,zoom_in,zoom_out,reset,save"
+)
+# 添加悬停工具
+hover = HoverTool(tooltips=[("价格", "@Price"), ("销量", "@Deal")])
+category_scatter.add_tools(hover)
+# 绘制散点图
+category_scatter.circle('Price', 'Deal', size=8, color='orange', alpha=0.6, source=category_source)
+# 显示图表
+show(category_scatter)
+                            </pre>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 分析结论 -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <h4 class="text-center">分析结论</h4>
+                <div class="alert alert-info">
+                    {{ conclusion|safe }}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
